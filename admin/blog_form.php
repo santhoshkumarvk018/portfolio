@@ -86,60 +86,71 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 
 <body>
-    <div class="dashboard-container">
-        <div class="glass-card" style="max-width: 900px; margin: 0 auto;">
-            <h2 style="color:var(--primary-color); margin-bottom:1.5rem; text-align:center;">
-                <?php echo $is_edit ? 'Edit Post' : 'New Post'; ?>
-            </h2>
+    <?php include 'includes/sidebar.php'; ?>
 
-            <?php if ($error): ?>
-                <p style="color:var(--danger); text-align:center; margin-bottom:1rem;"><?php echo $error; ?></p>
-            <?php endif; ?>
-
-            <form method="POST" enctype="multipart/form-data">
-                <div class="form-group">
-                    <label>Title</label>
-                    <input type="text" name="title" value="<?php echo htmlspecialchars($post['title']); ?>" required>
+    <div class="main-content">
+        <div class="dashboard-container">
+            <div class="header">
+                <div style="display:flex; align-items:center;">
+                    <button class="hamburger" id="sidebar-toggle"><i class="fas fa-bars"></i></button>
                 </div>
+            </div>
 
-                <div class="form-group">
-                    <label>Slug (URL friendly version, leave empty to auto-generate)</label>
-                    <input type="text" name="slug" value="<?php echo htmlspecialchars($post['slug']); ?>">
-                </div>
+            <div class="glass-card" style="max-width: 900px; margin: 0 auto;">
+                <h2 style="color:var(--primary-color); margin-bottom:1.5rem; text-align:center;">
+                    <?php echo $is_edit ? 'Edit Post' : 'New Post'; ?>
+                </h2>
 
-                <div class="form-group">
-                    <label>Excerpt (Short summary)</label>
-                    <textarea name="excerpt" rows="3"><?php echo htmlspecialchars($post['excerpt']); ?></textarea>
-                </div>
+                <?php if ($error): ?>
+                    <p style="color:var(--danger); text-align:center; margin-bottom:1rem;"><?php echo $error; ?></p>
+                <?php endif; ?>
 
-                <div class="form-group">
-                    <label>Content</label>
-                    <textarea name="content" rows="15" style="font-family:monospace;"><?php echo htmlspecialchars($post['content']); ?></textarea>
-                    <small style="color:var(--light-text);">HTML is allowed.</small>
-                </div>
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" name="title" value="<?php echo htmlspecialchars($post['title']); ?>" required>
+                    </div>
 
-                <div class="form-group">
-                    <label>Featured Image</label>
-                    <?php if ($post['image_url']): ?>
-                        <div style="margin-bottom:0.5rem;">
-                            <img src="../public/<?php echo $post['image_url']; ?>" style="height:100px; border-radius:8px;">
-                        </div>
-                    <?php endif; ?>
-                    <input type="file" name="image">
-                </div>
+                    <div class="form-group">
+                        <label>Slug (URL friendly version, leave empty to auto-generate)</label>
+                        <input type="text" name="slug" value="<?php echo htmlspecialchars($post['slug']); ?>">
+                    </div>
 
-                <div class="form-group" style="display:flex; align-items:center; gap:10px;">
-                    <input type="checkbox" name="is_published" id="is_published" <?php echo $post['published_at'] ? 'checked' : ''; ?> style="width:auto;">
-                    <label for="is_published" style="margin-bottom:0; cursor:pointer;">Publish Immediately?</label>
-                </div>
+                    <div class="form-group">
+                        <label>Excerpt (Short summary)</label>
+                        <textarea name="excerpt" rows="3"><?php echo htmlspecialchars($post['excerpt']); ?></textarea>
+                    </div>
 
-                <div style="margin-top: 2rem; display:flex; gap:1rem;">
-                    <button type="submit" class="btn btn-primary" style="flex:1;">Save Post</button>
-                    <a href="blog_posts.php" class="btn btn-logout" style="flex:1; text-align:center; border:1px solid rgba(255,255,255,0.2);">Cancel</a>
-                </div>
-            </form>
+                    <div class="form-group">
+                        <label>Content</label>
+                        <textarea name="content" rows="15" style="font-family:monospace;"><?php echo htmlspecialchars($post['content']); ?></textarea>
+                        <small style="color:var(--light-text);">HTML is allowed.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Featured Image</label>
+                        <?php if ($post['image_url']): ?>
+                            <div style="margin-bottom:0.5rem;">
+                                <img src="../public/<?php echo $post['image_url']; ?>" style="height:100px; border-radius:8px;">
+                            </div>
+                        <?php endif; ?>
+                        <input type="file" name="image">
+                    </div>
+
+                    <div class="form-group" style="display:flex; align-items:center; gap:10px;">
+                        <input type="checkbox" name="is_published" id="is_published" <?php echo $post['published_at'] ? 'checked' : ''; ?> style="width:auto;">
+                        <label for="is_published" style="margin-bottom:0; cursor:pointer;">Publish Immediately?</label>
+                    </div>
+
+                    <div style="margin-top: 2rem; display:flex; gap:1rem;">
+                        <button type="submit" class="btn btn-primary" style="flex:1;">Save Post</button>
+                        <a href="blog_posts.php" class="btn btn-logout" style="flex:1; text-align:center; border:1px solid rgba(255,255,255,0.2);">Cancel</a>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
+    <script src="js/admin.js"></script>
 </body>
 
 </html>

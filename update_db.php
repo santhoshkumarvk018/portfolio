@@ -21,6 +21,16 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS blog_posts (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )");
 
+$pdo->exec("CREATE TABLE IF NOT EXISTS experience (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    role VARCHAR(100) NOT NULL,
+    company VARCHAR(100) NOT NULL,
+    duration VARCHAR(50) NOT NULL,
+    description TEXT,
+    type ENUM('job', 'education') DEFAULT 'job',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)");
+
 // 2. Define default settings
 $default_settings = [
     'hero_title' => 'My Portfolio',

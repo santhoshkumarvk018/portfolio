@@ -1,292 +1,239 @@
-gsap.registerPlugin(ScrollTrigger);
-
 document.addEventListener('DOMContentLoaded', () => {
+    gsap.registerPlugin(ScrollTrigger);
 
-    // --- 1. Three.js Background with Smooth Wave ---
+    // --- 1. Simple Full-Page Particles (Starfield / Dust) ---
     const canvas = document.querySelector('#bg-canvas');
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+    if (canvas) {
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
 
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Limit pixel ratio for performance
-
-    const particlesGeometry = new THREE.BufferGeometry();
-    const particlesCount = 1500; // Reduced slighty for performance
-
-    const posArray = new Float32Array(particlesCount * 3);
-
-    for (let i = 0; i < particlesCount * 3; i++) {
-        posArray[i] = (Math.random() - 0.5) * 50;
-    }
-
-    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-
-    const material = new THREE.PointsMaterial({
-        size: 0.03, // Slightly larger
-        color: 0x00f2fe,
-        transparent: true,
-        opacity: 0.6,
-        sizeAttenuation: true
-    });
-
-    const particlesMesh = new THREE.Points(particlesGeometry, material);
-    scene.add(particlesMesh);
-
-    camera.position.z = 3;
-
-    let mouseX = 0;
-    let mouseY = 0;
-
-    const clock = new THREE.Clock();
-
-    const tick = () => {
-        const elapsedTime = clock.getElapsedTime();
-
-        // Gentle wave movement
-        particlesMesh.rotation.y = elapsedTime * 0.03;
-        particlesMesh.rotation.x = mouseY * 0.0001;
-        particlesMesh.rotation.z = mouseX * 0.0001;
-
-        // Wave effect on individual particles could be done in shader, but here simple rotation is smoother
-        // We can add a gentle breathe effect
-        const scale = 1 + Math.sin(elapsedTime * 0.5) * 0.05;
-        particlesMesh.scale.set(scale, scale, scale);
-
-        renderer.render(scene, camera);
-        window.requestAnimationFrame(tick);
-    }
-
-    tick();
-
-    window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    document.addEventListener('mousemove', (event) => {
-        mouseX = event.clientX;
-        mouseY = event.clientY;
-    });
+        // Particles
+        const particlesCount = 700;
+        const geometry = new THREE.BufferGeometry();
+        const posArray = new Float32Array(particlesCount * 3);
 
+        for (let i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 20; // Spread across screen
+        }
 
-    // --- 2. Custom Cursor & Magnetic Buttons (Smoother) ---
+        geometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+        const material = new THREE.PointsMaterial({
+            size: 0.03,
+            color: new THREE.Color('#2DE1FC'), // Electric Blue
+            transparent: true,
+            opacity: 0.5,
+        });
+
+        const particlesMesh = new THREE.Points(geometry, material);
+        scene.add(particlesMesh);
+
+        camera.position.z = 5;
+
+        // Auto-rotation (Simple & Elegant)
+        const clock = new THREE.Clock();
+
+        function tick() {
+            const time = clock.getElapsedTime();
+
+            // Slow rotation for "suspended in space" feel
+            particlesMesh.rotation.y = time * 0.05;
+            particlesMesh.rotation.x = time * 0.02;
+
+            renderer.render(scene, camera);
+            window.requestAnimationFrame(tick);
+        }
+
+        tick();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    }
+
+    // Helper: Create a circle texture programmatically
+    function getCircleTexture() {
+        const size = 32;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+        ctx.fillStyle = 'white';
+        ctx.fill();
+        const texture = new THREE.CanvasTexture(canvas);
+        return texture;
+    }
+
+    // --- 2. Custom Cursor & Magnetic Buttons ---
     const cursor = document.querySelector('.cursor');
     const follower = document.querySelector('.cursor-follower');
 
-    // Use a lag variable for ultra smooth following
-    let posX = 0, posY = 0;
-    let mouseX_cursor = 0, mouseY_cursor = 0;
+    if (cursor && follower) {
+        let posX = 0, posY = 0;
+        let mouseX = 0, mouseY = 0;
 
-    document.addEventListener('mousemove', (e) => {
-        mouseX_cursor = e.clientX;
-        mouseY_cursor = e.clientY;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            gsap.to(cursor, { x: mouseX, y: mouseY, duration: 0 });
+        });
 
-        // Instant dot
-        gsap.to(cursor, { x: mouseX_cursor, y: mouseY_cursor, duration: 0 });
+        gsap.ticker.add(() => {
+            const dt = 1.0 - Math.pow(1.0 - 0.1, gsap.ticker.deltaRatio());
+            posX += (mouseX - posX) * dt * 0.5;
+            posY += (mouseY - posY) * dt * 0.5;
+            gsap.set(follower, { x: posX, y: posY });
+        });
+
+        // Hover Effects
+        const links = document.querySelectorAll('a, button, .project-card, .skill-item, input[type="submit"]');
+        links.forEach(link => {
+            link.addEventListener('mouseenter', () => {
+                gsap.to(follower, { scale: 1.5, opacity: 0.5, duration: 0.3 });
+                cursor.classList.add('active');
+            });
+            link.addEventListener('mouseleave', () => {
+                gsap.to(follower, { scale: 1, opacity: 1, duration: 0.3 });
+                cursor.classList.remove('active');
+            });
+        });
+    }
+
+    // --- 3. Scroll Animations ---
+    gsap.from('.hero-title', {
+        duration: 1.2,
+        y: 100,
+        opacity: 0,
+        ease: 'power4.out',
+        delay: 0.2
     });
 
-    // Smooth follower loop
-    gsap.ticker.add(() => {
-        const dt = 1.0 - Math.pow(1.0 - 0.1, gsap.ticker.deltaRatio());
-        posX += (mouseX_cursor - posX) * dt * 0.5; // Smooth lag
-        posY += (mouseY_cursor - posY) * dt * 0.5;
-
-        gsap.set(follower, { x: posX, y: posY });
+    gsap.from('.hero p', {
+        duration: 1.2,
+        y: 50,
+        opacity: 0,
+        ease: 'power4.out',
+        delay: 0.4
     });
 
-    // Magnetic Effect
-    document.querySelectorAll('.btn').forEach(btn => {
-        btn.addEventListener('mousemove', (e) => {
-            const rect = btn.getBoundingClientRect();
-            const x = e.clientX - rect.left - rect.width / 2;
-            const y = e.clientY - rect.top - rect.height / 2;
-
-            gsap.to(btn, { x: x * 0.4, y: y * 0.4, duration: 0.5, ease: 'power3.out' });
-        });
-
-        btn.addEventListener('mouseleave', () => {
-            gsap.to(btn, { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1, 0.4)' });
-        });
-
-        // Cursor Scale on hover - Simplified for Blend Mode
-        btn.addEventListener('mouseenter', () => {
-            gsap.to(follower, { scale: 1.5, background: 'rgba(255,255,255,0.3)', duration: 0.3 });
-            gsap.to(cursor, { scale: 0.5, duration: 0.3 });
-        });
-        btn.addEventListener('mouseleave', () => {
-            gsap.to(follower, { scale: 1, background: 'rgba(255,255,255,0.1)', duration: 0.3 });
-            gsap.to(cursor, { scale: 1, duration: 0.3 });
-        });
+    gsap.from('.hero-btns', {
+        duration: 1.2,
+        y: 50,
+        opacity: 0,
+        ease: 'power4.out',
+        delay: 0.6
     });
 
-
-    // --- 3. Text Glitch / Scramble Effect (Less chaotic) ---
-    const glitchTexts = document.querySelectorAll('.glitch-text, .section-title');
-    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
-    glitchTexts.forEach(text => {
-        text.dataset.original = text.innerText;
-
-        text.addEventListener('mouseover', event => {
-            let iterations = 0;
-            const interval = setInterval(() => {
-                event.target.innerText = event.target.innerText.split("")
-                    .map((letter, index) => {
-                        if (index < iterations) {
-                            return event.target.dataset.original[index];
-                        }
-                        // Keep spaces relative to original text, don't glitch them
-                        if (event.target.dataset.original[index] === ' ') {
-                            return ' ';
-                        }
-                        return letters[Math.floor(Math.random() * 26)];
-                    })
-                    .join("");
-
-                if (iterations >= event.target.dataset.original.length) {
-                    clearInterval(interval);
-                    event.target.innerText = event.target.dataset.original; // Force final reset
-                }
-
-                iterations += 1 / 4; // Slower reveal
-            }, 40); // Slower interval
-        });
-    });
-
-    // --- 4. Scroll Animations (Smoother reveal) ---
-    gsap.defaults({ ease: "expo.out", duration: 1.5 });
-
-    // gsap.from('.hero-content h1', { y: 100, opacity: 0, delay: 0.5 }); // Removed as requested
-    gsap.from('.hero-content p', { y: 50, opacity: 0, delay: 0.8 });
-    gsap.from('.hero-btns', { y: 50, opacity: 0, delay: 1 });
-
-    gsap.utils.toArray('.glass-card').forEach(card => {
-        gsap.from(card, {
+    gsap.utils.toArray('.section-title').forEach(title => {
+        gsap.from(title, {
             scrollTrigger: {
-                trigger: card,
-                start: 'top 85%',
-                toggleActions: "play none none reverse"
+                trigger: title,
+                start: 'top 80%',
+                toggleActions: 'play none none reverse'
             },
-            y: 80,
+            y: 50,
             opacity: 0,
-            duration: 1.2,
-            clearProps: "all"
+            duration: 1
         });
     });
 
-    // Extended Scroll Reveal
-    gsap.utils.toArray('.section-title, .skills-grid, .skills-minimal, .skills-orb, .contact-form, .input-group').forEach(el => {
+    gsap.utils.toArray('.glass-card, .skill-item, .timeline-item').forEach(el => {
         gsap.from(el, {
             scrollTrigger: {
                 trigger: el,
                 start: 'top 85%',
-                toggleActions: "play none none reverse"
+                toggleActions: 'play none none reverse'
             },
             y: 50,
             opacity: 0,
-            duration: 1,
-            clearProps: "all"
+            duration: 0.8,
+            ease: 'power2.out'
         });
     });
 
-    // --- 4.5. 3D Tilt Effect for Cards ---
-    document.querySelectorAll('.tilt-card').forEach(card => {
-        card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-
-            // Calculate center
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-
-            // Limit rotation to 15 degrees
-            const rotateX = ((y - centerY) / centerY) * -10;
-            const rotateY = ((x - centerX) / centerX) * 10;
-
-            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
-        });
-
-        card.addEventListener('mouseleave', () => {
-            card.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale(1)`;
-        });
-    });
-
-    // Navbar Scrolled Effect
-    window.addEventListener('scroll', () => {
-        const nav = document.querySelector('.navbar');
-        if (window.scrollY > 50) nav.classList.add('scrolled');
-        else nav.classList.remove('scrolled');
-    });
-
-    // Mobile Menu
-    const burger = document.querySelector('.burger');
-    const nav = document.querySelector('.nav-links');
-
-    if (burger) {
-        burger.addEventListener('click', () => {
-            nav.classList.toggle('nav-active');
-            burger.classList.toggle('toggle');
-        });
-    }
-
-    // --- 5. Frontend Theme Toggle ---
-    const themeBtn = document.getElementById('theme-toggle-btn');
-    const rootParams = document.documentElement;
-    // Store original admin-set theme
-    const adminTheme = rootParams.getAttribute('data-theme') || 'default';
-
-    // Check saved user preference
-    const savedTheme = localStorage.getItem('user-theme');
-    if (savedTheme) {
-        rootParams.setAttribute('data-theme', savedTheme);
-        if (themeBtn) {
-            themeBtn.checked = (savedTheme === 'minimal');
-        }
-    }
-
-    if (themeBtn) {
-        themeBtn.addEventListener('change', () => {
-            let newTheme;
-
-            // Checked = Light Mode (minimal)
-            if (themeBtn.checked) {
-                newTheme = 'minimal';
-            } else {
-                // Unchecked = Back to Admin Theme (Default/Dark)
-                newTheme = (adminTheme === 'minimal') ? 'default' : adminTheme;
-            }
-
-            rootParams.setAttribute('data-theme', newTheme);
-            localStorage.setItem('user-theme', newTheme);
-        });
-    }
-
-    // --- 6. Live Clock ---
+    // --- 4. Live Clock ---
     function updateClock() {
-        const clockEl = document.getElementById('live-clock');
-        if (clockEl) {
-            const now = new Date();
-            clockEl.innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const clock = document.getElementById('live-clock');
+        if (clock) {
+            clock.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         }
     }
     setInterval(updateClock, 1000);
     updateClock();
-    // --- 7. Back to Top Button ---
-    const backToTopBtn = document.getElementById('backToTop');
-    if (backToTopBtn) {
+
+    // --- 5. Navigation Scroll Effect ---
+    const nav = document.querySelector('.navbar');
+    if (nav) {
         window.addEventListener('scroll', () => {
-            if (window.scrollY > 300) {
-                backToTopBtn.style.display = 'block';
+            if (window.scrollY > 50) {
+                nav.style.padding = '0.8rem 0';
+                nav.style.background = 'rgba(10, 10, 10, 0.9)';
             } else {
-                backToTopBtn.style.display = 'none';
+                nav.style.padding = '1.2rem 0';
+                nav.style.background = 'rgba(10, 10, 10, 0.7)';
             }
         });
+    }
 
-        backToTopBtn.addEventListener('click', () => {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+    // --- 6. Mobile Menu ---
+    const burger = document.querySelector('.burger');
+    const navLinks = document.querySelector('.nav-links');
+    const navLinksItems = document.querySelectorAll('.nav-links li');
+
+    if (burger && navLinks) {
+        burger.addEventListener('click', () => {
+            // Toggle Nav
+            navLinks.classList.toggle('nav-active');
+
+            // Animate Links
+            navLinksItems.forEach((link, index) => {
+                if (link.style.animation) {
+                    link.style.animation = '';
+                } else {
+                    link.style.animation = `navLinkFade 0.5s ease forwards ${index / 7 + 0.3}s`;
+                }
+            });
+
+            // Burger Animation
+            burger.classList.toggle('toggle');
+        });
+
+        // Close menu when clicking a link
+        navLinksItems.forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('nav-active');
+                burger.classList.remove('toggle');
+                navLinksItems.forEach(link => {
+                    link.style.animation = '';
+                });
+            });
         });
     }
+
+    // --- 7. Tilt Effect ---
+    document.querySelectorAll('.project-card, .glass-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = ((y - centerY) / centerY) * -5;
+            const rotateY = ((x - centerX) / centerX) * 5;
+
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+        });
+    });
 });
