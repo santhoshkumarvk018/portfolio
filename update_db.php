@@ -38,7 +38,7 @@ $default_settings = [
     'hero_image' => '', /* path to image */
     'profile_image' => '', /* path to image */
     'about_text' => 'I am a passionate developer...',
-    'skills_list' => 'HTML, CSS, JavaScript, PHP, MySQL',
+    'skills_list' => 'HTML, CSS, JavaScript, PHP, MySQL, MCA Student, React & Django Dev, AI Enthusiast',
     'resume_url' => '',
     'theme' => 'default'
 ];

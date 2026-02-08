@@ -2,6 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
     gsap.registerPlugin(ScrollTrigger);
 
     // --- 1. Simple Full-Page Particles (Starfield / Dust) ---
+    // --- 1. Interactive Particles (Floating & Mouse Repulsion) ---
     const canvas = document.querySelector('#bg-canvas');
     if (canvas) {
         const scene = new THREE.Scene();
@@ -12,37 +13,73 @@ document.addEventListener('DOMContentLoaded', () => {
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
         // Particles
-        const particlesCount = 700;
+        const particlesCount = 200; // Fewer but larger particles for quality
         const geometry = new THREE.BufferGeometry();
         const posArray = new Float32Array(particlesCount * 3);
+        const randomArray = new Float32Array(particlesCount * 3); // For random movement
 
         for (let i = 0; i < particlesCount * 3; i++) {
-            posArray[i] = (Math.random() - 0.5) * 20; // Spread across screen
+            posArray[i] = (Math.random() - 0.5) * 15; // Spread
+            randomArray[i] = (Math.random() - 0.5); // Velocity factor
         }
 
         geometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        geometry.setAttribute('aRandom', new THREE.BufferAttribute(randomArray, 3));
 
-        const material = new THREE.PointsMaterial({
-            size: 0.03,
-            color: new THREE.Color('#2DE1FC'), // Electric Blue
+        // Custom Shader Material (Optional) or standard PointsMaterial
+        // Staying with PointsMaterial for simpler compatibility but adding interactivity
+        let material = new THREE.PointsMaterial({
+            size: 0.05,
+            color: new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--primary-color').trim()),
             transparent: true,
-            opacity: 0.5,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+
+        // Theme Listener
+        window.addEventListener('themeChanged', () => {
+            const newColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-color').trim();
+            material.color.set(newColor);
         });
 
         const particlesMesh = new THREE.Points(geometry, material);
         scene.add(particlesMesh);
 
-        camera.position.z = 5;
+        camera.position.z = 3;
 
-        // Auto-rotation (Simple & Elegant)
+        // Mouse Interaction
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - windowHalfX);
+            mouseY = (event.clientY - windowHalfY);
+        });
+
         const clock = new THREE.Clock();
 
         function tick() {
-            const time = clock.getElapsedTime();
+            targetX = mouseX * 0.001;
+            targetY = mouseY * 0.001;
 
-            // Slow rotation for "suspended in space" feel
-            particlesMesh.rotation.y = time * 0.05;
-            particlesMesh.rotation.x = time * 0.02;
+            const elapsedTime = clock.getElapsedTime();
+
+            // Gentle Rotation
+            particlesMesh.rotation.y += 0.002;
+            particlesMesh.rotation.x += 0.001;
+
+            // Mouse Repulsion / Swipe Effect
+            // We gently move the entire mesh based on mouse position for a parallax feel
+            particlesMesh.rotation.y += 0.05 * (targetX - particlesMesh.rotation.y);
+            particlesMesh.rotation.x += 0.05 * (targetY - particlesMesh.rotation.x);
+
+            // Pulse effect
+            material.size = 0.05 + Math.sin(elapsedTime * 2) * 0.01;
 
             renderer.render(scene, camera);
             window.requestAnimationFrame(tick);

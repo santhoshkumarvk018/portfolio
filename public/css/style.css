@@ -15,18 +15,15 @@
     --glass-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
     --border-gradient: linear-gradient(135deg, rgba(45, 225, 252, 0.3), rgba(57, 255, 20, 0.1));
 
+    /* Textures */
+    --noise-texture: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+
     /* Spacing & Layout */
     --section-padding: 6rem 1rem;
     --container-width: 1100px;
 }
 
-[data-theme="light"] {
-    --bg-color: #f4f4f4;
-    --card-bg: rgba(255, 255, 255, 0.7);
-    --text-color: #333;
-    --heading-color: #111;
-    --glass-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.3));
-}
+
 
 /* Base Reset & Typography */
 * {
@@ -37,11 +34,39 @@
 
 body {
     font-family: 'Inter', sans-serif;
-    background-color: var(--bg-color);
+    background-color: transparent;
+    /* Changed from var(--bg-color) to allow canvas to show */
     color: var(--text-color);
     line-height: 1.6;
     overflow-x: hidden;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition: color 0.3s ease;
+}
+
+/* Elevate Content above Canvas */
+section,
+nav,
+footer,
+.container,
+.cursor,
+.cursor-follower {
+    position: relative;
+    z-index: 2;
+}
+
+/* Canvas Background */
+#bg-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    /* Behind content, but on top of its own background */
+    pointer-events: auto;
+    /* Allow interaction */
+    background-color: var(--bg-color);
+    /* Background color moves here */
+    background-image: var(--noise-texture);
 }
 
 h1,
@@ -76,12 +101,18 @@ ul {
 /* Utility Classes */
 .glass-card {
     background: var(--card-bg);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background-image: var(--glass-gradient);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    /* Highlight top border */
     border-radius: 16px;
     padding: 2rem;
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    box-shadow:
+        0 4px 24px -1px rgba(0, 0, 0, 0.2),
+        0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+    /* Inner glow */
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -131,11 +162,17 @@ ul {
     width: 100%;
     z-index: 1000;
     padding: 1.2rem 0;
-    background: rgba(10, 10, 10, 0.7);
-    /* Darker glass */
-    -webkit-backdrop-filter: blur(15px);
-    backdrop-filter: blur(15px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(10, 10, 10, 0.6);
+    /* High transparency for glass */
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    /* Subtle bottom border */
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    /* Top highlight */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    /* Soft shadow */
+    transition: all 0.3s ease;
 }
 
 .navbar .container {
@@ -416,22 +453,21 @@ section {
         right: 0;
         top: 0;
         height: 100vh;
-        background: rgba(10, 10, 10, 0.95);
-        /* Deep dark background like Admin */
-        -webkit-backdrop-filter: blur(15px);
-        backdrop-filter: blur(15px);
-        /* Strong blur */
+        background: rgba(10, 10, 10, 0.85);
+        /* Slightly clearer for mobile readability */
+        -webkit-backdrop-filter: blur(25px) saturate(180%);
+        backdrop-filter: blur(25px) saturate(180%);
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        width: 70%;
-        /* Side Drawer width */
+        width: 75%;
+        /* Wider drawer */
         transform: translateX(100%);
-        transition: transform 0.4s ease-in-out;
+        transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        /* Smooth easing */
         border-left: 1px solid rgba(255, 255, 255, 0.1);
-        /* Border on the left */
-        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
+        box-shadow: -10px 0 40px rgba(0, 0, 0, 0.6);
         z-index: 1001;
         padding-top: 0;
     }

@@ -81,8 +81,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <title><?php echo $is_edit ? 'Edit' : 'New'; ?> Post</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link id="theme-stylesheet" rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="../public/js/theme-loader.js"></script>
 </head>
 
 <body>

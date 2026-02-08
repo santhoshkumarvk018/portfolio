@@ -53,8 +53,9 @@ $settings_raw = $pdo->query("SELECT setting_key, setting_value FROM site_setting
 <head>
     <meta charset="UTF-8">
     <title>Site Settings</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link id="theme-stylesheet" rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="../public/js/theme-loader.js"></script>
 </head>
 
 <body>
@@ -173,7 +174,7 @@ $settings_raw = $pdo->query("SELECT setting_key, setting_value FROM site_setting
 
                     <div class="form-group">
                         <label>Skills Template</label>
-                        <select name="setting_skills_template" class="form-control" style="padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; width: 100%;">
+                        <select name="setting_skills_template">
                             <option value="tags" <?php echo ($settings_raw['skills_template'] ?? 'tags') == 'tags' ? 'selected' : ''; ?>>Tags (Default)</option>
                             <option value="cards" <?php echo ($settings_raw['skills_template'] ?? '') == 'cards' ? 'selected' : ''; ?>>Grid Cards</option>
                             <option value="minimal" <?php echo ($settings_raw['skills_template'] ?? '') == 'minimal' ? 'selected' : ''; ?>>Minimal List</option>

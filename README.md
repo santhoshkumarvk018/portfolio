@@ -36,7 +36,7 @@ A modern, single-page portfolio website built with **PHP** and **MySQL**, featur
 
 ## 📂 Project Structure
 
-```
+```text
 /portfolio
 ├── admin/              # Admin CMS (Protected)
 ├── config/             # Database connection

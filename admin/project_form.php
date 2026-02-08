@@ -63,77 +63,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-<!DOCTYPE html>
-<html lang="en">
+?>
+<?php include 'includes/admin-header.php'; ?>
 
-<head>
-    <meta charset="UTF-8">
-    <title><?php echo $is_edit ? 'Edit' : 'Add'; ?> Project</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-</head>
+<!-- No separate header needed as it's in the include, but we can add page specific actions if needed -->
 
-<body>
-    <?php include 'includes/sidebar.php'; ?>
+<div class="glass-card" style="max-width: 800px; margin: 0 auto;">
+    <h2 style="color:var(--primary-color); margin-bottom:1.5rem; text-align:center;">
+        <?php echo $is_edit ? 'Edit Project' : 'Add New Project'; ?>
+    </h2>
 
-    <div class="main-content">
-        <div class="dashboard-container">
-            <div class="header">
-                <div style="display:flex; align-items:center;">
-                    <button class="hamburger" id="sidebar-toggle"><i class="fas fa-bars"></i></button>
-                </div>
+    <?php if ($error): ?>
+        <p style="color:var(--danger-color, #ff4d4d); text-align:center; margin-bottom:1rem;"><?php echo $error; ?></p>
+    <?php endif; ?>
+
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label>Title</label>
+            <input type="text" name="title" value="<?php echo htmlspecialchars($project['title']); ?>" required>
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" rows="5"><?php echo htmlspecialchars($project['description']); ?></textarea>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label>Live URL</label>
+                <input type="text" name="project_url" value="<?php echo htmlspecialchars($project['project_url']); ?>">
             </div>
-
-            <div class="glass-card" style="max-width: 800px; margin: 0 auto;">
-                <h2 style="color:var(--primary-color); margin-bottom:1.5rem; text-align:center;">
-                    <?php echo $is_edit ? 'Edit Project' : 'Add New Project'; ?>
-                </h2>
-
-                <?php if ($error): ?>
-                    <p style="color:var(--danger); text-align:center; margin-bottom:1rem;"><?php echo $error; ?></p>
-                <?php endif; ?>
-
-                <form method="POST" enctype="multipart/form-data">
-                    <div class="form-group">
-                        <label>Title</label>
-                        <input type="text" name="title" value="<?php echo htmlspecialchars($project['title']); ?>" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Description</label>
-                        <textarea name="description" rows="5"><?php echo htmlspecialchars($project['description']); ?></textarea>
-                    </div>
-
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                        <div class="form-group">
-                            <label>Live URL</label>
-                            <input type="text" name="project_url" value="<?php echo htmlspecialchars($project['project_url']); ?>">
-                        </div>
-                        <div class="form-group">
-                            <label>GitHub URL</label>
-                            <input type="text" name="repo_url" value="<?php echo htmlspecialchars($project['repo_url']); ?>">
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Project Image</label>
-                        <?php if ($project['image_url']): ?>
-                            <div style="margin-bottom:0.5rem;">
-                                <img src="../public/<?php echo $project['image_url']; ?>" style="height:100px; border-radius:8px;">
-                            </div>
-                        <?php endif; ?>
-                        <input type="file" name="image">
-                    </div>
-
-                    <div style="margin-top: 2rem; display:flex; gap:1rem;">
-                        <button type="submit" class="btn btn-primary" style="flex:1;">Save Project</button>
-                        <a href="index.php" class="btn btn-logout" style="flex:1; text-align:center; border:1px solid rgba(255,255,255,0.2);">Cancel</a>
-                    </div>
-                </form>
+            <div class="form-group">
+                <label>GitHub URL</label>
+                <input type="text" name="repo_url" value="<?php echo htmlspecialchars($project['repo_url']); ?>">
             </div>
         </div>
-    </div>
-    <script src="js/admin.js"></script>
+
+        <div class="form-group">
+            <label>Project Image</label>
+            <?php if ($project['image_url']): ?>
+                <div style="margin-bottom:0.5rem;">
+                    <img src="../public/<?php echo $project['image_url']; ?>" style="height:100px; border-radius:8px;">
+                </div>
+            <?php endif; ?>
+            <input type="file" name="image">
+        </div>
+
+        <div style="margin-top: 2rem; display:flex; gap:1rem;">
+            <button type="submit" class="btn btn-primary" style="flex:1;">Save Project</button>
+            <a href="index.php" class="btn btn-danger" style="flex:1; text-align:center; border:1px solid rgba(255,255,255,0.2);">Cancel</a>
+        </div>
+    </form>
+</div>
+<script src="js/admin.js"></script>
 </body>
 
 </html>

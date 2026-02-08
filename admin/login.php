@@ -30,12 +30,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Login</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body class="login-body">
     <div class="glass-card login-card">
         <h2 style="text-align:center; margin-bottom:2rem; color:var(--primary-color);">Admin Access</h2>
@@ -55,4 +57,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
     </div>
 </body>
+
 </html>
